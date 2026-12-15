@@ -344,7 +344,9 @@ function syncProgress() {
   const f = useFamily.getState().family
   const me = uid()
   if (!f || !me) return
-  const s = useRitual.getState().session
+  const current = useRitual.getState().session
+  // A demo is not a real ritual: the family sees no ritual in progress.
+  const s = current?.isDemo ? null : current
   const active = !!s && s.pauseStart == null
   FamilyRepo.updateProgress(me, f.id, { ritualSessionId: s?.id ?? null, stage: s?.stage ?? null, isActive: active }).catch(() => {})
 }
@@ -352,7 +354,7 @@ function syncProgress() {
 let lastKey = ''
 useRitual.subscribe((st) => {
   const s = st.session
-  const key = s ? `${s.id}|${s.stage}|${s.pauseStart == null}` : 'none'
+  const key = s && !s.isDemo ? `${s.id}|${s.stage}|${s.pauseStart == null}` : 'none'
   if (key === lastKey) return
   lastKey = key
   syncProgress()

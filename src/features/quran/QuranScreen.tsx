@@ -41,7 +41,7 @@ export function QuranScreen() {
       {!list && !error && <Spinner />}
       <div className="grid gap-2 sm:grid-cols-2">
         {shown.map((s) => (
-          <button key={s.number} onClick={() => navigate(`/quran/${s.number}`)} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left transition hover:border-primary/50">
+          <button key={s.number} onClick={() => navigate(`/quran/${s.number}`)} className="flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-surface p-3 text-left transition hover:border-primary/50">
             <span className="grid size-10 shrink-0 rotate-45 place-items-center rounded-lg border-2 border-gold">
               <span className="-rotate-45 text-sm font-bold text-ink">{s.number}</span>
             </span>
@@ -49,7 +49,7 @@ export function QuranScreen() {
               <span className="block font-semibold text-ink">{s.englishName}</span>
               <span className="block truncate text-xs text-muted">{s.englishNameTranslation} · {s.numberOfAyahs} ayahs · {s.revelationType}</span>
             </span>
-            <span className="arabic text-xl text-gold">{s.name.replace('سُورَةُ ', '')}</span>
+            <span className="arabic shrink-0 text-xl text-gold">{s.name.replace('سُورَةُ ', '')}</span>
           </button>
         ))}
       </div>
