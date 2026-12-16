@@ -2,17 +2,19 @@ import clsx from 'clsx'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Button, Field, Notice, Sheet } from '../../components/ui'
+import { FeatureFlags } from '../../lib/featureFlags'
 import { blankItem, ItemSheet, KIND_NAMES } from './ItemSheet'
 import { KIND_ICONS, Timeline } from './Timeline'
 import type { AlertGroup, Kind, Prefs, SavedTrip, Trip, TripCheck, TripItem } from './tripApi'
 
-const GROUPS: [AlertGroup, string, string][] = [
+const ALL_GROUPS: [AlertGroup, string, string][] = [
   ['prepare', 'Getting ready', 'A week before: visa, vaccines, Ihram'],
   ['flights', 'Flights', 'The day before, before leaving, and on landing'],
   ['hotels', 'Hotels', 'The evening before checkout'],
   ['outings', 'Transfers and ziyarat', 'Pickup time and place'],
   ['worship', 'Umrah reminders', 'Ihram, starting Umrah, Farewell Tawaf'],
 ]
+const GROUPS = ALL_GROUPS.filter(([g]) => g !== 'worship' || FeatureFlags.umrahReminders)
 
 function Switch({ label, hint, checked, onChange }: { label: string; hint: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -41,11 +43,11 @@ export function TripEditor({ initial, checks, skipped, fromDocument, onSave, onC
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const open = checks.filter((c) => !c.itemId || (!fixed.includes(c.itemId) && trip.items.some((i) => i.id === c.itemId)))
-  const hasFlight = trip.items.some((i) => i.kind === 'flight')
+  const asksUmrah = FeatureFlags.umrahReminders && trip.items.some((i) => i.kind === 'flight')
   const isNew = editing != null && !trip.items.some((i) => i.id === editing.id)
 
   async function submit() {
-    if (hasFlight && trip.umrahOnArrival == null) return setError('Please answer the Umrah question above, so we know whether to remind you about Ihram.')
+    if (asksUmrah && trip.umrahOnArrival == null) return setError('Please answer the Umrah question above, so we know whether to remind you about Ihram.')
     setBusy(true)
     setError(null)
     try { await onSave({ trip: { ...trip, title: trip.title.trim() || 'My trip' }, prefs, shareFamily }) } catch (e) { setError((e as Error).message); setBusy(false) }
@@ -67,7 +69,7 @@ export function TripEditor({ initial, checks, skipped, fromDocument, onSave, onC
         <Button variant="secondary" className="mt-3 w-full" onClick={() => setAdding(true)}><Plus className="size-4" /> Add to trip</Button>
       </section>
 
-      {hasFlight && (
+      {asksUmrah && (
         <fieldset className="rounded-2xl border border-line bg-surface p-4">
           <legend className="sr-only">Umrah on arrival</legend>
           <p className="font-semibold text-ink">Will you do Umrah straight after landing?</p>

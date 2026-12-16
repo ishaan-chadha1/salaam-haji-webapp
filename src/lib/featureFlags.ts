@@ -10,4 +10,7 @@ export const FeatureFlags = {
   enforceTawafProximity: false,
   /** Require 120 m of Safa or Marwah to start Sa'i. Off for testing. */
   enforceSaiProximity: false,
+  /** My Trip: Ihram, Umrah and Farewell Tawaf reminders. Off until a scholar
+   *  approves the wording; turn on with WORSHIP_APPROVED in hajj-bot/lib/trip/wording.ts. */
+  umrahReminders: false,
 } as const
