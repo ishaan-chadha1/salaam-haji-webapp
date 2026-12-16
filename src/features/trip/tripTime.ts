@@ -2,7 +2,9 @@ import { atTime, formatTime } from '../prayer/prayerTimes'
 import type { Moment, TripItem } from './tripApi'
 
 export const momentAt = (m: Moment, fallback = '12:00') => atTime(m.date, m.time ?? fallback, m.tz)
-export const byTime = (items: TripItem[]) => [...items].sort((a, b) => +momentAt(a.start) - +momentAt(b.start))
+// With no check-in time, the hotel goes after that day's journey to it.
+const order = (i: TripItem) => +momentAt(i.start, i.kind === 'hotel' ? '23:59' : '12:00')
+export const byTime = (items: TripItem[]) => [...items].sort((a, b) => order(a) - order(b))
 
 /** "Fri 5 Mar" for a YYYY-MM-DD date. */
 export const dayLabel = (date: string) =>

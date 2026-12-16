@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { TripItem } from './tripApi'
-import { dayLabel, isOver, momentAt, nextUp, until } from './tripTime'
+import { byTime, dayLabel, isOver, momentAt, nextUp, until } from './tripTime'
 
 const item = (id: string, date: string, time: string | null, end?: string): TripItem => ({
   id, kind: 'hotel', title: id, city: 'makkah', start: { date, time, tz: 'Asia/Riyadh' }, end: end ? { date: end, time: null, tz: 'Asia/Riyadh' } : null,
@@ -18,6 +18,10 @@ describe('trip times', () => {
     expect(nextUp(items, now)?.id).toBe('b')
     expect(isOver(items[1], now)).toBe(false)
     expect(isOver(items[0], new Date('2027-03-09T00:00:00Z'))).toBe(true)
+  })
+  it('puts a hotel without a time after the journey to it', () => {
+    const train = { ...item('train', '2027-03-10', '14:00'), kind: 'transfer' as const }
+    expect(byTime([item('hotel', '2027-03-10', null), train]).map((i) => i.id)).toEqual(['train', 'hotel'])
   })
   it('counts down in plain words', () => {
     const now = new Date('2027-03-01T00:00:00Z')
