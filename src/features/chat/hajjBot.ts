@@ -2,8 +2,7 @@ import { supabase } from '../../lib/supabase'
 import type { Session } from '../ritual/ritualStore'
 
 /** The Hajj bot (github.com/ishaan-chadha1/hajj-bot). It signs users in with the
- *  same Supabase project, keeps the conversation server-side and asks an n8n
- *  workflow for the answer (~20 s). Override with VITE_HAJJ_BOT_URL. */
+ *  same Supabase project and keeps the conversation server-side. Override with VITE_HAJJ_BOT_URL. */
 export const HAJJ_BOT_URL =
   (import.meta.env.VITE_HAJJ_BOT_URL as string | undefined) ?? 'https://hajjgpt.salaamhaji.com/api/chat'
 

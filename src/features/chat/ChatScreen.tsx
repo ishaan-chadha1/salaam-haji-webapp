@@ -1,10 +1,11 @@
 import clsx from 'clsx'
-import { MessageSquarePlus, Mic, MicOff, Send, Sparkles } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { History, MessageSquarePlus, Mic, MicOff, Send, Sparkles } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Page } from '../../components/ui'
 import { stageLabel, useRitual } from '../ritual/ritualStore'
 import { BotText } from './BotText'
 import { askHajjBot } from './hajjBot'
+import { HistorySheet } from './HistorySheet'
 
 type Msg = { id: string; role: 'user' | 'assistant'; content: string; error?: boolean }
 
@@ -30,6 +31,8 @@ export function ChatScreen() {
   const [thinking, setThinking] = useState(false)
   const [conversationId, setConversationId] = useState<string | null>(null)
   const [listening, setListening] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const closeHistory = useCallback(() => setHistoryOpen(false), [])
   const rec = useRef<SpeechRec | null>(null)
   const end = useRef<HTMLDivElement>(null)
   // Braces matter: newer Chrome returns a Promise from scrollIntoView, and an
@@ -78,6 +81,9 @@ export function ChatScreen() {
           <p className="text-sm text-white/70">Your Spiritual Guide</p>
         </div>
         {session && <span className="rounded-full bg-[#eab308] px-2 py-0.5 text-xs font-bold text-[#064e3b]">{stageLabel(session.stage)} active</span>}
+        <button aria-label="Your chats" title="Your chats" disabled={thinking} onClick={() => setHistoryOpen(true)} className="grid size-11 place-items-center rounded-full bg-white/15 disabled:opacity-40">
+          <History className="size-5" />
+        </button>
         {messages.length > 0 && (
           <button
             aria-label="New chat"
@@ -87,9 +93,9 @@ export function ChatScreen() {
               setMessages([])
               setConversationId(null)
             }}
-            className="grid size-9 place-items-center rounded-full bg-white/15 disabled:opacity-40"
+            className="grid size-11 place-items-center rounded-full bg-white/15 disabled:opacity-40"
           >
-            <MessageSquarePlus className="size-4" />
+            <MessageSquarePlus className="size-5" />
           </button>
         )}
       </header>
@@ -127,7 +133,7 @@ export function ChatScreen() {
                 <span key={i} className="size-2 animate-bounce rounded-full bg-muted" style={{ animationDelay: `${i * 120}ms` }} />
               ))}
             </span>
-            Thinking… this can take up to 30 seconds
+            Thinking…
           </div>
         )}
         <div ref={end} />
@@ -150,6 +156,23 @@ export function ChatScreen() {
           <Send className="size-5" />
         </button>
       </form>
+
+      {historyOpen && (
+        <HistorySheet
+          activeId={conversationId}
+          onClose={closeHistory}
+          onOpen={(id, past) => {
+            setMessages(past)
+            setConversationId(id)
+            closeHistory()
+          }}
+          onDeleted={(id) => {
+            if (id !== conversationId) return
+            setMessages([])
+            setConversationId(null)
+          }}
+        />
+      )}
     </Page>
   )
 }
