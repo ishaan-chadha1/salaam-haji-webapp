@@ -6,7 +6,8 @@ import { Button, Card, Empty, Page, PageHeader, Sheet } from '../../components/u
 import { useAuth } from '../../store/auth'
 import { stageLabel } from '../ritual/ritualStore'
 import { placeKind, type SavedPlace } from './familyRepo'
-import { Avatar, timeAgo } from './FamilyScreen'
+import { Avatar } from './FamilyScreen'
+import { isLive, timeAgo } from './timeAgo'
 import { OSM, personIcon } from './FamilyMapScreen'
 import { useFamily } from './familyStore'
 
@@ -44,7 +45,7 @@ export function MemberProfileScreen() {
   const loc = f.locations[member.userId]
   const progress = f.progress[member.userId]
   const places = f.places.filter((p) => p.userId === member.userId)
-  const fresh = loc && Date.now() - new Date(loc.timestamp).getTime() < 10 * 60_000
+  const fresh = loc && isLive(loc.timestamp)
   const status = !member.isLocationSharingEnabled
     ? { text: 'Location sharing off', cls: 'text-muted', dot: 'bg-muted' }
     : !loc

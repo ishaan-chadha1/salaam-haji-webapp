@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { hijriDate } from '../../lib/hijri'
 import { load, save } from '../../lib/storage'
 
 // Prayer times from Aladhan (the Flutter app's legacy source; free, no key).
@@ -7,9 +8,10 @@ export const PRAYERS = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as
 export type PrayerName = (typeof PRAYERS)[number]
 
 export type DayTimings = {
-  date: string // yyyy-mm-dd (local)
+  date: string // yyyy-mm-dd at the place
+  timeZone: string // the place's, e.g. "Asia/Riyadh": the times below are on ITS clock
   timings: Record<PrayerName | 'Imsak' | 'Midnight', string> // "HH:mm"
-  hijri: { day: number; month: string; monthNumber: number; year: number; weekday: string }
+  hijri: { day: number; month: string; monthNumber: number; year: number }
   gregorian: string
 }
 
@@ -33,7 +35,7 @@ export function ymd(d: Date): string {
 }
 
 export async function fetchTimings(date: Date, lat: number, lng: number, method: number, school: number): Promise<DayTimings> {
-  const key = `timings_${ymd(date)}_${lat.toFixed(2)}_${lng.toFixed(2)}_${method}_${school}`
+  const key = `timings2_${ymd(date)}_${lat.toFixed(2)}_${lng.toFixed(2)}_${method}_${school}`
   const cached = load<DayTimings | null>(key, null)
   if (cached) return cached
   const dd = `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`
@@ -44,6 +46,7 @@ export async function fetchTimings(date: Date, lat: number, lng: number, method:
   const t = j.timings
   const out: DayTimings = {
     date: ymd(date),
+    timeZone: j.meta.timezone,
     timings: {
       Imsak: strip(t.Imsak),
       Fajr: strip(t.Fajr),
@@ -54,25 +57,42 @@ export async function fetchTimings(date: Date, lat: number, lng: number, method:
       Isha: strip(t.Isha),
       Midnight: strip(t.Midnight),
     },
-    hijri: {
-      day: Number(j.date.hijri.day),
-      month: j.date.hijri.month.en,
-      monthNumber: j.date.hijri.month.number,
-      year: Number(j.date.hijri.year),
-      weekday: j.date.hijri.weekday.en,
-    },
+    hijri: hijriDate(new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12)),
     gregorian: j.date.readable,
   }
   save(key, out)
   return out
 }
 
-/** "HH:mm" on [day] as a Date. */
-export function atTime(day: Date, hhmm: string): Date {
+/** Wall-clock date and time at [timeZone] right now. */
+function partsIn(timeZone: string, at: Date) {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
+      .formatToParts(at).map((x) => [x.type, Number(x.value)]),
+  )
+  return { y: p.year, m: p.month, d: p.day, asUtc: Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) }
+}
+
+/** The calendar day it is at [timeZone], as a plain local Date. */
+export function dayIn(timeZone: string, at = new Date()): Date {
+  const p = partsIn(timeZone, at)
+  return new Date(p.y, p.m - 1, p.d, 12)
+}
+
+/** The moment it is "HH:mm" on [day] (yyyy-mm-dd) at [timeZone]. Prayer times
+ *  for Makkah must not be read on the phone's own clock. */
+export function atTime(day: string, hhmm: string, timeZone: string): Date {
+  const [y, mo, d] = day.split('-').map(Number)
   const [h, m] = hhmm.split(':').map(Number)
-  const d = new Date(day)
-  d.setHours(h, m, 0, 0)
-  return d
+  const wall = Date.UTC(y, mo - 1, d, h, m)
+  const offset = (at: number) => partsIn(timeZone, new Date(at)).asUtc - Math.floor(at / 1000) * 1000
+  const guess = wall - offset(wall)
+  return new Date(wall - offset(guess)) // second pass settles days when clocks change
+}
+
+/** "Makkah time" style note when the place is not on the device's clock. */
+export function otherClock(timeZone: string, at = new Date()): boolean {
+  return Math.abs(partsIn(timeZone, at).asUtc + at.getTimezoneOffset() * 60_000 - at.getTime()) > 60_000
 }
 
 export function formatTime(hhmm: string, use24h: boolean): string {
@@ -82,13 +102,15 @@ export function formatTime(hhmm: string, use24h: boolean): string {
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${suffix}`
 }
 
-export function nextPrayer(t: DayTimings, now = new Date()): { name: PrayerName; at: Date } | null {
+export function nextPrayer(t: DayTimings, now = new Date()): { name: PrayerName; at: Date } {
   for (const name of PRAYERS) {
     if (name === 'Sunrise') continue
-    const at = atTime(now, t.timings[name])
+    const at = atTime(t.date, t.timings[name], t.timeZone)
     if (at > now) return { name, at }
   }
-  return null
+  // After Isha: tomorrow's Fajr, within a minute or so of today's.
+  const [y, m, d] = t.date.split('-').map(Number)
+  return { name: 'Fajr', at: atTime(ymd(new Date(y, m - 1, d + 1, 12)), t.timings.Fajr, t.timeZone) }
 }
 
 export function formatCountdown(ms: number): string {
@@ -112,7 +134,11 @@ export const useTimings = create<TimingsState>((set) => ({
   refresh: async (lat, lng, method, school) => {
     set({ loading: true, error: null })
     try {
-      set({ today: await fetchTimings(new Date(), lat, lng, method, school), loading: false })
+      let today = await fetchTimings(new Date(), lat, lng, method, school)
+      // It may already be tomorrow (or still yesterday) there.
+      const there = dayIn(today.timeZone)
+      if (ymd(there) !== today.date) today = await fetchTimings(there, lat, lng, method, school)
+      set({ today, loading: false })
     } catch {
       set({ error: 'Could not load prayer times. Check your connection and try again.', loading: false })
     }

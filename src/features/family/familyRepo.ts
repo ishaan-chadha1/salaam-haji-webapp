@@ -1,3 +1,4 @@
+import { latestPerMember } from './timeAgo'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { friendlyError, supabase } from '../../lib/supabase'
 
@@ -26,6 +27,7 @@ export type FamilyMessage = {
   metadata: Record<string, unknown> | null
   readBy: string[]
 }
+type LocationRow = { user_id: string; latitude: number; longitude: number; accuracy: number | null; timestamp: string }
 export type MemberLocation = { lat: number; lng: number; accuracy: number | null; timestamp: string }
 export type MemberProgress = { userId: string; stage: string | null; isActive: boolean; ritualSessionId: string | null; updatedAt: string | null }
 export type SavedPlace = { id: string; userId: string; label: string; category: string | null; note: string | null; lat: number; lng: number; address: string | null; updatedAt: string }
@@ -342,8 +344,7 @@ export const FamilyRepo = {
     const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString()
     const { data } = await db().from('family_locations').select().eq('family_group_id', familyGroupId).gte('timestamp', since).order('timestamp', { ascending: false })
     const out: Record<string, MemberLocation> = {}
-    for (const row of data ?? []) {
-      if (out[row.user_id]) continue
+    for (const row of latestPerMember((data ?? []) as LocationRow[])) {
       out[row.user_id] = { lat: Number(row.latitude), lng: Number(row.longitude), accuracy: row.accuracy == null ? null : Number(row.accuracy), timestamp: row.timestamp }
     }
     return out

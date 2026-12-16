@@ -1,3 +1,4 @@
+import { formatHijri } from '../../lib/hijri'
 import {
   BookOpen,
   CalendarClock,
@@ -48,7 +49,7 @@ export function HomeScreen() {
   const place = useLocation((s) => s.place)
   const navigate = useNavigate()
   const [soonTitle, setSoonTitle] = useState<string | null>(null)
-  const hijri = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())
+  const hijri = formatHijri(new Date())
 
   return (
     <Page>

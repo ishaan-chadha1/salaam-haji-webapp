@@ -205,6 +205,18 @@ describe("Sa'i direction and trip progress", () => {
     expect(headings.slice(0, 4)).toEqual([1, -1, 1, -1])
   })
 
+  it('names the right hill while standing at it after every trip', () => {
+    const t = new SaiTracker()
+    const fixes = SaiTracker.simulatedWalk(0)
+    let trips = 0
+    for (const f of fixes) {
+      trips += t.handleFix(f)
+      // Odd trips end at Marwah, even ones at Safa: the next trip heads away from it.
+      if (trips > 0 && t.live!.tripFraction < 0.05) expect(t.live!.heading).toBe(trips % 2 === 1 ? -1 : 1)
+    }
+    expect(trips).toBe(7)
+  })
+
   it('reports trip progress mid-way', () => {
     const t = new SaiTracker()
     const fixes = SaiTracker.simulatedWalk(0)

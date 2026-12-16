@@ -7,7 +7,7 @@ import { Empty, Page, PageHeader } from '../../components/ui'
 import { HolySites } from '../../lib/holySites'
 import { useAuth } from '../../store/auth'
 import { placeKind } from './familyRepo'
-import { timeAgo } from './FamilyScreen'
+import { timeAgo } from './timeAgo'
 import { useFamily } from './familyStore'
 
 export const OSM = { url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '&copy; OpenStreetMap contributors' }

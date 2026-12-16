@@ -184,6 +184,8 @@ export class SaiTracker {
   route: LatLng[] = []
   private heading: 1 | -1 = 1
   private lastProgress: number | null = null
+  /** The hill a trip just ended at, until the pilgrim walks away from it. */
+  private restingAt: 'safa' | 'marwah' | null = null
 
   get steps(): number {
     return Math.round(this.totalDistance / RitualLimits.averageStepLengthMeters)
@@ -198,6 +200,7 @@ export class SaiTracker {
     this.route = []
     this.heading = 1
     this.lastProgress = null
+    this.restingAt = null
   }
 
   handleFix(fix: Fix): number {
@@ -207,7 +210,11 @@ export class SaiTracker {
     const sum = toSafa + toMarwah
     const progress = sum < 1 ? 0.5 : toSafa / sum
     if (this.lastProgress == null) this.heading = progress < 0.5 ? 1 : -1
-    else if (Math.abs(progress - this.lastProgress) > 0.02) this.heading = progress > this.lastProgress ? 1 : -1
+    // The last few metres up the hill are still "towards" it: they must not
+    // flip the next trip's direction back while the pilgrim stands in dua.
+    else if (this.restingAt) {
+      if ((this.restingAt === 'safa' ? toSafa : toMarwah) > RitualLimits.saiEndpointThresholdMeters + 5) this.restingAt = null
+    } else if (Math.abs(progress - this.lastProgress) > 0.02) this.heading = progress > this.lastProgress ? 1 : -1
     if (this.lastProgress == null || Math.abs(progress - this.lastProgress) > 0.02) this.lastProgress = progress
     const leg = RitualLimits.minSaiLapDistanceMeters / 0.7
     const tripFraction = Math.min(1, Math.max(0, (this.totalDistance - this.lapStartDistance) / leg))
@@ -235,7 +242,8 @@ export class SaiTracker {
         this.lapStart = p
         this.lapStartDistance = this.totalDistance
         // At the far hill: the next trip goes back.
-        this.heading = toSafa < RitualLimits.saiEndpointThresholdMeters ? 1 : -1
+        this.restingAt = toSafa < RitualLimits.saiEndpointThresholdMeters ? 'safa' : 'marwah'
+        this.heading = this.restingAt === 'safa' ? 1 : -1
         this.live = { ...this.live, heading: this.heading, tripFraction: 0 }
         return 1
       }

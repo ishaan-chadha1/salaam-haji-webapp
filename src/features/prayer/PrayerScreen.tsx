@@ -6,20 +6,20 @@ import { load, save } from '../../lib/storage'
 import { useLocation } from '../../store/location'
 import { useSettings } from '../../store/settings'
 import { usePrayerData } from './NextPrayerChip'
-import { atTime, formatCountdown, formatTime, nextPrayer, PRAYERS } from './prayerTimes'
+import { atTime, formatCountdown, formatTime, nextPrayer, otherClock, PRAYERS, type DayTimings } from './prayerTimes'
 
 let reminderTimers: ReturnType<typeof setTimeout>[] = []
 
 /** While the app is open, alerts at each prayer time (the web has no offline scheduled alarms). */
-export function scheduleReminders(timings: Record<string, string>) {
+export function scheduleReminders(today: DayTimings) {
   reminderTimers.forEach(clearTimeout)
   reminderTimers = []
   if (!load('prayer_reminders', false) || typeof Notification === 'undefined' || Notification.permission !== 'granted') return
   const now = Date.now()
   for (const name of PRAYERS) {
     if (name === 'Sunrise') continue
-    const at = atTime(new Date(), timings[name]).getTime()
-    if (at > now) reminderTimers.push(setTimeout(() => new Notification(`Time for ${name}`, { body: `It's ${timings[name]}.`, icon: '/icons/icon-192.png' }), at - now))
+    const at = atTime(today.date, today.timings[name], today.timeZone).getTime()
+    if (at > now) reminderTimers.push(setTimeout(() => new Notification(`Time for ${name}`, { body: `It's ${today.timings[name]}.`, icon: '/icons/icon-192.png' }), at - now))
   }
 }
 
@@ -34,7 +34,7 @@ export function PrayerScreen() {
     return () => clearInterval(id)
   }, [])
   useEffect(() => {
-    if (today) scheduleReminders(today.timings)
+    if (today) scheduleReminders(today)
   }, [today, reminders])
   const next = today ? nextPrayer(today, now) : null
 
@@ -54,6 +54,7 @@ export function PrayerScreen() {
           <p className="text-sm text-white/70">Next prayer</p>
           <p className="text-3xl font-bold">{next.name}</p>
           <p className="text-lg">{formatTime(today.timings[next.name], use24h)}</p>
+          {otherClock(today.timeZone, now) && <p className="text-xs text-white/70">{place.isFallback ? 'Makkah time' : 'Local time there'}</p>}
           <p className="mt-1 text-sm text-white/80">in {formatCountdown(next.at.getTime() - now.getTime())}</p>
         </Card>
       )}

@@ -1,3 +1,4 @@
+import { timeUnclear } from './timeAgo'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { create } from 'zustand'
 import { distanceMeters } from '../../lib/geo'
@@ -124,10 +125,11 @@ export const useFamily = create<FamilyState>((set, get) => {
     on('family_locations', (p) => {
       const r = p.new
       if (!r?.user_id) return
+      // It arrived this moment, so an old app's wrong time can be put right.
       set({
         locations: {
           ...get().locations,
-          [r.user_id as string]: { lat: Number(r.latitude), lng: Number(r.longitude), accuracy: r.accuracy == null ? null : Number(r.accuracy), timestamp: r.timestamp as string },
+          [r.user_id as string]: { lat: Number(r.latitude), lng: Number(r.longitude), accuracy: r.accuracy == null ? null : Number(r.accuracy), timestamp: timeUnclear(r.timestamp as string) ? new Date().toISOString() : (r.timestamp as string) },
         },
       })
     })
