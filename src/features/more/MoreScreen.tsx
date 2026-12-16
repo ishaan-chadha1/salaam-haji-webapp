@@ -1,4 +1,4 @@
-import { Bookmark, ChevronRight, Download, ListChecks, Receipt, Settings } from 'lucide-react'
+import { Bookmark, ChevronRight, Download, ListChecks, Plane, Receipt, Settings } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { Page, PageHeader } from '../../components/ui'
 import { FeatureFlags } from '../../lib/featureFlags'
@@ -6,6 +6,7 @@ import { services } from '../home/HomeScreen'
 
 const extras = [
   ...(FeatureFlags.ordersEnabled ? [{ title: 'My orders', to: '/orders', icon: <Receipt />, color: 'bg-orange-500' }] : []),
+  { title: 'My Trip', to: '/trip', icon: <Plane />, color: 'bg-emerald-600' },
   { title: 'Bookmarks', to: '/bookmarks', icon: <Bookmark />, color: 'bg-rose-500' },
   { title: 'Ritual history', to: '/ritual/history', icon: <ListChecks />, color: 'bg-green-600' },
   { title: 'Offline Quran', to: '/download', icon: <Download />, color: 'bg-sky-600' },

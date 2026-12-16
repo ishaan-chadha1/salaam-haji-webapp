@@ -43,6 +43,7 @@ const routes: { path: string; Component: ComponentType }[] = [
   { path: '/currency', Component: page(() => import('./features/currency/CurrencyScreen'), 'CurrencyScreen') },
   { path: '/bookmarks', Component: page(() => import('./features/quran/BookmarksScreen'), 'BookmarksScreen') },
   { path: '/download', Component: page(() => import('./features/quran/DownloadScreen'), 'DownloadScreen') },
+  { path: '/trip', Component: page(() => import('./features/trip/TripScreen'), 'TripScreen') },
   { path: '/settings', Component: page(() => import('./features/settings/SettingsScreen'), 'SettingsScreen') },
   { path: '/chat', Component: page(() => import('./features/chat/ChatScreen'), 'ChatScreen') },
 ]

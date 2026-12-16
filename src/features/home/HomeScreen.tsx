@@ -22,6 +22,7 @@ import { Announcements } from './Announcements'
 import { preferredName, useAuth } from '../../store/auth'
 import { useLocation } from '../../store/location'
 import { NextPrayerChip } from '../prayer/NextPrayerChip'
+import { TripCard } from '../trip/TripCard'
 import { UpcomingBookings } from '../orders/UpcomingBookings'
 
 const tiles = [
@@ -64,6 +65,8 @@ export function HomeScreen() {
           <NextPrayerChip />
         </div>
       </section>
+
+      <TripCard />
 
       {FeatureFlags.ordersEnabled ? <UpcomingBookings /> : <Announcements />}
 
