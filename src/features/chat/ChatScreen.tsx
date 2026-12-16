@@ -74,14 +74,14 @@ export function ChatScreen() {
 
   return (
     <Page className="flex min-h-dvh flex-col">
-      <header className="mb-3 flex items-center gap-3 rounded-3xl bg-gradient-to-br from-[#064e3b] via-[#065f46] to-black p-4 text-white">
-        <span className="grid size-11 place-items-center rounded-2xl bg-white/15"><Sparkles className="size-6 text-[#eab308]" /></span>
-        <div className="flex-1">
-          <p className="text-lg font-bold">Digital Mutawwif</p>
-          <p className="text-sm text-white/70">Your Spiritual Guide</p>
+      <header className="sticky top-2 z-10 mb-3 flex items-center gap-2 rounded-3xl bg-gradient-to-br from-[#064e3b] via-[#065f46] to-black p-4 text-white">
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/15"><Sparkles className="size-6 text-[#eab308]" /></span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-base font-bold sm:text-lg">Digital Mutawwif</p>
+          <p className="truncate text-sm text-white/70">Your Spiritual Guide</p>
         </div>
         {session && <span className="rounded-full bg-[#eab308] px-2 py-0.5 text-xs font-bold text-[#064e3b]">{stageLabel(session.stage)} active</span>}
-        <button aria-label="Your chats" title="Your chats" disabled={thinking} onClick={() => setHistoryOpen(true)} className="grid size-11 place-items-center rounded-full bg-white/15 disabled:opacity-40">
+        <button aria-label="Your chats" title="Your chats" disabled={thinking} onClick={() => setHistoryOpen(true)} className="grid size-11 shrink-0 place-items-center rounded-full bg-white/15 disabled:opacity-40">
           <History className="size-5" />
         </button>
         {messages.length > 0 && (
@@ -93,7 +93,7 @@ export function ChatScreen() {
               setMessages([])
               setConversationId(null)
             }}
-            className="grid size-11 place-items-center rounded-full bg-white/15 disabled:opacity-40"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-white/15 disabled:opacity-40"
           >
             <MessageSquarePlus className="size-5" />
           </button>
