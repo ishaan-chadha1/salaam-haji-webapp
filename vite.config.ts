@@ -9,7 +9,9 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // The app decides when to switch versions: src/lib/appUpdate.ts and public/sw-update.js.
+      registerType: 'prompt',
+      injectRegister: 'script',
       includeAssets: ['favicon.png', 'icons/apple-touch-icon.png', 'logo.png', 'fonts/*.otf'],
       manifest: {
         name: 'Salaam Haji',
@@ -27,6 +29,10 @@ export default defineConfig({
         ],
       },
       workbox: {
+        importScripts: ['sw-update.js'],
+        globIgnores: ['sw-update.js'],
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         globPatterns: ['**/*.{js,css,html,svg,png,otf,json}'],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: '/index.html',

@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import { BookOpenText, Home, LayoutGrid, MessageCircle, Users } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
+import { useUpdateOnNavigate } from '../lib/appUpdate'
 
 // Same five tabs as TabBloc: Home, Ritual, Family, More, Chat.
 const tabs = [
@@ -12,6 +13,7 @@ const tabs = [
 ]
 
 export function AppShell() {
+  useUpdateOnNavigate()
   return (
     <div className="min-h-dvh lg:flex">
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line bg-surface px-3 py-5 lg:flex">
