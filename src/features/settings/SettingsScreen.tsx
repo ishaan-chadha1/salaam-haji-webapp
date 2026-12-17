@@ -5,6 +5,7 @@ import { preferredName, useAuth } from '../../store/auth'
 import { useLocation } from '../../store/location'
 import { useSettings } from '../../store/settings'
 import { CALC_METHODS } from '../prayer/prayerTimes'
+import { DeleteAccount } from './DeleteAccount'
 
 export function SettingsScreen() {
   const settings = useSettings()
@@ -79,6 +80,7 @@ export function SettingsScreen() {
         <Button variant="danger" className="w-full" onClick={signOut}>
           <LogOut className="size-4" /> Sign out
         </Button>
+        <DeleteAccount />
       </div>
     </Page>
   )
